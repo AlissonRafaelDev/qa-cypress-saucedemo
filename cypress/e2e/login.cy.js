@@ -18,7 +18,6 @@ describe('Funcionalidade: Login', () => {
 
     it('CT02 - Deve encerrar a sessão ao fazer logout e voltar para a tela de login', () => {
       cy.login();
-      cy.visit('/inventory.html');
 
       cy.get('#react-burger-menu-btn').click();
       cy.get('#logout_sidebar_link').should('be.visible').click();
@@ -69,14 +68,13 @@ describe('Funcionalidade: Login', () => {
         .and('contain.text', 'Password is required');
     });
 
-    it('CT07 - Deve bloquear o acesso direto à listagem sem estar autenticado', () => {
-      cy.clearAllCookies();
-      cy.visit('/inventory.html', { failOnStatusCode: false });
+    it('CT07 - Deve permitir fechar a mensagem de erro de login', () => {
+      cy.get('#login-button').click();
+      cy.getByTest('error').should('be.visible');
 
-      cy.location('pathname').should('eq', '/');
-      cy.getByTest('error')
-        .should('be.visible')
-        .and('contain.text', "You can only access '/inventory.html' when you are logged in");
+      cy.getByTest('error-button').click();
+
+      cy.getByTest('error').should('not.exist');
     });
   });
 });

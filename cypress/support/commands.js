@@ -3,13 +3,12 @@ Cypress.Commands.add('getByTest', (valor) => {
   return cy.get(`[data-test="${valor}"]`);
 });
 
-// Login via interface, com cache de sessão (evita refazer login a cada teste)
+// Login via interface; termina já na listagem de produtos
 Cypress.Commands.add('login', (usuario = 'standard_user', senha = 'secret_sauce') => {
-  cy.session([usuario, senha], () => {
-    cy.visit('/');
-    cy.get('#user-name').type(usuario);
-    cy.get('#password').type(senha, { log: false });
-    cy.get('#login-button').click();
-    cy.location('pathname').should('eq', '/inventory.html');
-  });
+  cy.visit('/');
+  cy.get('#user-name').type(usuario);
+  cy.get('#password').type(senha, { log: false });
+  cy.get('#login-button').click();
+  cy.location('pathname').should('eq', '/inventory.html');
+  cy.get('.inventory_item').should('have.length.greaterThan', 0);
 });

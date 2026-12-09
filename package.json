@@ -8,6 +8,6 @@
     "cy:run:chrome": "cypress run --browser chrome"
   },
   "devDependencies": {
-    "cypress": "^13.17.0"
+    "cypress": "^16.5.1"
   }
 }
