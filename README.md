@@ -2,9 +2,8 @@
 
 Projeto da disciplina de **Qualidade de Software (QA)** — Sistemas para Internet.
 
-**Integrantes:**
-- Alisson Rafael — responsável pela funcionalidade **Login**
-- Rodrigo batista — responsável pela funcionalidade **Carrinho de Compras**
+**Autor:** Alisson Rafael
+*(Projeto iniciado em dupla e finalizado individualmente.)*
 
 ---
 
@@ -16,14 +15,14 @@ Projeto da disciplina de **Qualidade de Software (QA)** — Sistemas para Intern
 | **URL** | https://www.saucedemo.com |
 | **Credenciais públicas** | usuário `standard_user` / senha `secret_sauce` (e `locked_out_user` para usuário bloqueado) |
 
-**Por que este sistema?** É público, estável, não exige cadastro e possui fluxos reais de e-commerce (autenticação, catálogo, carrinho e checkout), além de atributos `data-test` e `id` nos elementos, o que favorece um mapeamento de seletores resiliente.
+**Por que este sistema?** É público, estável, não exige cadastro e possui fluxos reais de e-commerce (autenticação, catálogo, carrinho e checkout), além de `id` e atributos `data-test` nos elementos, o que favorece um mapeamento de seletores resiliente.
 
 ## 2. Tecnologias e decisões do projeto
 
 - **Cypress** (E2E) com a estrutura nativa do **Mocha** (`describe`, `context`, `it`). Sem Cucumber/Gherkin.
-- **Zero esperas fixas:** nenhum `cy.wait(<tempo>)`. Toda sincronização usa o *retry* nativo do Cypress com asserções (`should`), e `defaultCommandTimeout` configurado.
-- **Seletores resilientes:** priorização de `id` e atributos de teste (`data-test`, equivalente ao `data-cy` neste sistema, via comando customizado `cy.getByTest`) e classes específicas.
-- **Comandos customizados** (`cypress/support/commands.js`): `cy.getByTest()` e `cy.login()` (com `cy.session` para cachear a sessão e deixar os testes mais rápidos e independentes).
+- **Zero esperas fixas:** nenhum `cy.wait(<tempo>)`. Toda sincronização usa o *retry* nativo do Cypress com asserções (`should`) e `defaultCommandTimeout` configurado.
+- **Seletores resilientes:** priorização de `id`, atributos de teste (`data-test`, equivalente ao `data-cy` neste sistema, via o comando customizado `cy.getByTest`) e classes específicas. No carrinho, os produtos são localizados pela posição na listagem, sem depender do nome.
+- **Comandos customizados** (`cypress/support/commands.js`): `cy.getByTest()` e `cy.login()` (autentica pela interface e termina na listagem de produtos).
 
 ## 3. Regras de negócio levantadas
 
@@ -35,7 +34,7 @@ Projeto da disciplina de **Qualidade de Software (QA)** — Sistemas para Intern
 | RN03 | Usuários bloqueados (`locked_out_user`) não podem se autenticar e recebem mensagem específica. |
 | RN04 | Os campos usuário e senha são obrigatórios, com mensagem de erro própria para cada um. |
 | RN05 | O usuário autenticado pode encerrar a sessão (logout) e retorna à tela de login. |
-| RN06 | Rotas internas não podem ser acessadas sem autenticação. |
+| RN06 | A mensagem de erro de login pode ser fechada pelo usuário. |
 
 ### Funcionalidade 2 — Carrinho de Compras
 | ID | Regra de negócio |
@@ -57,7 +56,7 @@ Projeto da disciplina de **Qualidade de Software (QA)** — Sistemas para Intern
 | CT04 | RN03 | Login com `locked_out_user` | Mensagem "Sorry, this user has been locked out."; permanece em `/` |
 | CT05 | RN04 | Login sem informar usuário | Mensagem "Username is required" |
 | CT06 | RN04 | Login sem informar senha | Mensagem "Password is required" |
-| CT07 | RN06 | Acessar `/inventory.html` sem login | Redireciona para `/` com mensagem de acesso permitido apenas logado |
+| CT07 | RN06 | Clicar no botão de fechar da mensagem de erro | A mensagem de erro desaparece |
 
 ### Carrinho (`cypress/e2e/carrinho.cy.js`)
 | ID | Regra | O que é testado | Resultado esperado |
@@ -66,14 +65,14 @@ Projeto da disciplina de **Qualidade de Software (QA)** — Sistemas para Intern
 | CT09 | RN08 | Adicionar dois produtos e abrir o carrinho | Contador "2", página `/cart.html` com 2 itens corretos |
 | CT10 | RN09 | Remover produto pela listagem | Contador some e botão volta para "Add to cart" |
 | CT11 | RN09 | Remover produto dentro do carrinho | Item desaparece e contador some |
-| CT12 | RN10 | "Continue Shopping" com item no carrinho | Volta para listagem, contador "1" mantido |
+| CT12 | RN10 | "Continue Shopping" com item no carrinho | Volta para a listagem, contador "1" mantido |
 | CT13 | RN11 | Clicar em "Checkout" | Redireciona para `/checkout-step-one.html` com título "Checkout: Your Information" |
 
-**Total: 13 testes (7 de Login + 6 de Carrinho)** — acima do mínimo de 10 para dupla.
+**Total: 13 testes (7 de Login + 6 de Carrinho).**
 
 ## 5. Como rodar o projeto localmente
 
-**Pré-requisitos:** [Node.js](https://nodejs.org/) 18+ e Git.
+**Pré-requisitos:** [Node.js](https://nodejs.org/) (versão LTS) e Git.
 
 ```bash
 # 1. Clonar o repositório
@@ -88,6 +87,12 @@ npm run cy:open
 
 # 3b. Ou executar todos os testes em modo headless
 npm run cy:run
+```
+
+Para escolher o navegador (ex.: Chrome ou Edge):
+```bash
+npx cypress run --browser chrome
+npx cypress run --browser edge
 ```
 
 Para rodar apenas uma funcionalidade:
